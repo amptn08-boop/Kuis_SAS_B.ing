@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Kuis Bahasa Inggris Kelas 4</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (ramah anak & bulat) & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        
+        /* Efek Tombol 3D Ramah Anak */
+        .btn-3d {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Animasi Pop & Shake */
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            70% { transform: scale(1.03); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s ease-out forwards;
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Custom Scrollbar untuk rincian pembahasan */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-center p-3 sm:p-6">
+
+    <!-- Dekorasi Latar Belakang Melayang -->
+    <div class="fixed top-6 left-6 text-4xl sm:text-5xl opacity-40 pointer-events-none animate-float select-none">☁️</div>
+    <div class="fixed top-12 right-8 text-4xl sm:text-5xl opacity-40 pointer-events-none animate-float select-none" style="animation-delay: 1s;">⭐</div>
+    <div class="fixed bottom-8 left-10 text-4xl sm:text-5xl opacity-40 pointer-events-none animate-float select-none" style="animation-delay: 1.5s;">🚀</div>
+    <div class="fixed bottom-10 right-10 text-4xl sm:text-5xl opacity-40 pointer-events-none animate-float select-none" style="animation-delay: 0.5s;">🎨</div>
+
+    <!-- Container Utama -->
+    <div class="w-full max-w-3xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-sky-200 overflow-hidden relative z-10">
+        
+        <!-- Header Bar Atas (Selalu Muncul dengan Tombol Suara) -->
+        <header class="bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-500 text-white px-5 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <span class="text-2xl sm:text-3xl bg-white/20 p-1.5 rounded-xl">🎒</span>
+                <div>
+                    <h1 class="font-display font-bold text-base sm:text-lg leading-tight tracking-wide">English Adventure</h1>
+                    <p class="text-xs text-sky-100 font-semibold">Kelas 4 SD • Semester 1</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Tombol Home (muncul saat kuis berjalan) -->
+                <button id="btn-home" onclick="confirmHome()" class="hidden bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1 cursor-pointer" title="Kembali ke Menu Awal">
+                    <span>🏠</span> <span class="hidden sm:inline">Menu</span>
+                </button>
+                <!-- Tombol Suara Mute/Unmute -->
+                <button id="btn-sound" onclick="toggleSound()" class="bg-white/20 hover:bg-white/30 text-white p-2 rounded-xl transition cursor-pointer" title="Matikan/Nyalakan Suara">
+                    <span id="sound-icon" class="text-lg">🔊</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==========================================
+             1. HALAMAN AWAL (START SCREEN)
+             ========================================== -->
+        <section id="start-screen" class="p-6 sm:p-10 text-center animate-pop">
+            <div class="inline-block bg-amber-100 text-amber-800 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full mb-3 border border-amber-300">
+                ✨ Belajar Sambil Bermain • 40 Soal Pilihan Ganda
+            </div>
+            
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-indigo-900 mb-2 leading-snug">
+                Petualangan Kuis Bahasa Inggris Kelas 4
+            </h2>
+            <p class="text-slate-600 font-semibold text-sm sm:text-base max-w-xl mx-auto mb-7">
+                40 Soal Pilihan Ganda • Urutan Acak • Langsung Dapat Nilai & Pembahasan 🌟
+            </p>
+
+            <!-- Input Nama Siswa -->
+            <div class="max-w-md mx-auto mb-7 bg-sky-50 p-5 rounded-3xl border-2 border-sky-200 shadow-xs">
+                <label for="student-name" class="block text-left text-sm font-extrabold text-sky-900 mb-2">
+                    🧑‍🎓 Siapa namamu? (Opsional)
+                </label>
+                <input type="text" id="student-name" placeholder="Ketik namamu di sini, misal: Dita..." 
+                    class="w-full px-4 py-3.5 rounded-2xl border-2 border-sky-300 focus:border-indigo-500 focus:outline-none text-base font-bold text-slate-800 bg-white placeholder:font-normal placeholder:text-slate-400">
+            </div>
+
+            <!-- Tombol Utama Mulai Kuis Langsung (40 Soal Acak) -->
+            <div class="max-w-md mx-auto">
+                <button onclick="startQuiz()" class="btn-3d w-full bg-gradient-to-r from-emerald-400 via-teal-500 to-sky-500 hover:from-emerald-500 hover:via-teal-600 hover:to-sky-600 text-white font-display font-bold text-xl sm:text-2xl py-4 px-6 rounded-2xl flex items-center justify-center gap-3 cursor-pointer border-b-4 border-teal-700 shadow-lg">
+                    <span class="text-2xl sm:text-3xl">🚀</span>
+                    <span>Mulai Kuis Sekarang! (40 Soal Acak)</span>
+                </button>
+                <p class="text-xs text-slate-500 font-bold mt-3">
+                    🎲 Setiap kali dimulai, urutan ke-40 soal akan diacak secara otomatis!
+                </p>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             2. TAMPILAN KUIS (QUIZ SCREEN)
+             ========================================== -->
+        <section id="quiz-screen" class="hidden p-5 sm:p-8">
+            <!-- Bar Progres, Streak & Skor Sementara -->
+            <div class="mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="question-counter" class="bg-indigo-100 text-indigo-800 font-display font-bold px-3.5 py-1 rounded-full text-sm">
+                            Soal 1 dari 40
+                        </span>
+                        <span id="topic-badge" class="bg-sky-100 text-sky-800 font-bold px-3 py-1 rounded-full text-xs">
+                            📚 Topik
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <!-- Streak Counter -->
+                        <div id="streak-badge" class="hidden items-center gap-1 bg-orange-100 border border-orange-300 px-3 py-1 rounded-full animate-pop">
+                            <span class="text-sm">🔥</span>
+                            <span id="streak-count" class="font-display font-bold text-xs sm:text-sm text-orange-700">2x Beruntun!</span>
+                        </div>
+                        <!-- Live Score -->
+                        <div class="flex items-center gap-1.5 bg-amber-100 border border-amber-300 px-3.5 py-1 rounded-full">
+                            <span class="text-base">⭐</span>
+                            <span class="text-xs font-bold text-amber-900">Skor:</span>
+                            <span id="live-score" class="font-display font-bold text-base text-amber-700">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar Visual -->
+                <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-sky-500 rounded-full transition-all duration-300" style="width: 2.5%"></div>
+                </div>
+            </div>
+
+            <!-- Kotak Teks Bacaan / Dialog (Muncul jika soal memiliki bacaan) -->
+            <div id="reading-box" class="hidden mb-5 bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 relative">
+                <div class="flex items-center gap-2 text-amber-800 font-display font-bold text-sm mb-1.5">
+                    <span>📖</span> <span id="reading-label">Bacalah teks berikut dengan teliti:</span>
+                </div>
+                <p id="reading-text" class="text-slate-800 font-semibold text-base sm:text-lg leading-relaxed italic">
+                    <!-- Isi teks bacaan -->
+                </p>
+            </div>
+
+            <!-- Pertanyaan -->
+            <div class="mb-6">
+                <h3 id="question-text" class="font-display font-bold text-xl sm:text-2xl text-slate-900 leading-snug">
+                    <!-- Isi pertanyaan -->
+                </h3>
+            </div>
+
+            <!-- 4 Tombol Pilihan Ganda (A, B, C, D) -->
+            <div id="options-container" class="grid grid-cols-1 gap-3 mb-6">
+                <!-- Tombol opsi akan di-render lewat JavaScript -->
+            </div>
+
+            <!-- Kotak Umpan Balik Langsung & Pembahasan Singkat -->
+            <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 mb-5 border-2 animate-pop">
+                <div class="flex items-start gap-3">
+                    <div id="feedback-icon" class="text-3xl sm:text-4xl select-none">🎉</div>
+                    <div class="flex-1">
+                        <h4 id="feedback-title" class="font-display font-bold text-lg sm:text-xl mb-1">
+                            Hebat! Jawabanmu Benar!
+                        </h4>
+                        <div class="bg-white/80 rounded-xl p-3 border border-black/5">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 block mb-0.5">💡 Pembahasan Singkat:</span>
+                            <p id="feedback-explanation" class="text-slate-800 font-semibold text-sm sm:text-base leading-relaxed">
+                                <!-- Penjelasan ramah anak -->
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Soal Berikutnya -->
+            <div id="next-container" class="hidden flex justify-end">
+                <button id="btn-next" onclick="nextQuestion()" class="btn-3d w-full sm:w-auto bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-display font-bold text-lg px-8 py-3.5 rounded-2xl flex items-center justify-center gap-2 cursor-pointer border-b-4 border-indigo-800">
+                    <span id="btn-next-text">Soal Berikutnya</span>
+                    <span>➔</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             3. HALAMAN HASIL (RESULT SCREEN)
+             ========================================== -->
+        <section id="result-screen" class="hidden p-6 sm:p-8 text-center animate-pop">
+            <div id="result-stars" class="text-4xl sm:text-5xl mb-2 tracking-widest">
+                ⭐⭐⭐
+            </div>
+            
+            <h2 id="result-greeting" class="font-display text-2xl sm:text-3xl font-bold text-indigo-900 mb-1">
+                Luar Biasa, Sobat Pintar!
+            </h2>
+            <p id="result-motivation" class="text-slate-600 font-semibold text-sm sm:text-base max-w-lg mx-auto mb-6">
+                Kamu telah menyelesaikan petualangan kuis dengan hebat!
+            </p>
+
+            <!-- Kartu Skor Akhir -->
+            <div class="max-w-md mx-auto bg-gradient-to-br from-indigo-50 to-sky-50 border-2 border-indigo-200 rounded-3xl p-5 mb-6 shadow-inner">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-500 mb-1">Nilai Akhir Kamu</div>
+                <div id="final-score" class="font-display text-6xl font-bold text-indigo-700 mb-4">
+                    100
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-emerald-100/80 border border-emerald-300 rounded-2xl p-3">
+                        <div class="text-2xl font-display font-bold text-emerald-700" id="total-correct">0</div>
+                        <div class="text-xs font-extrabold text-emerald-800">✅ Jawaban Benar</div>
+                    </div>
+                    <div class="bg-rose-100/80 border border-rose-300 rounded-2xl p-3">
+                        <div class="text-2xl font-display font-bold text-rose-700" id="total-wrong">0</div>
+                        <div class="text-xs font-extrabold text-rose-800">❌ Jawaban Salah</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rincian Hasil Per Topik -->
+            <div class="max-w-xl mx-auto text-left mb-6">
+                <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 mb-2.5 flex items-center gap-2">
+                    <span>📊</span> Rincian Nilai per Topik Materi:
+                </h3>
+                <div id="topic-breakdown" class="space-y-2">
+                    <!-- Diisi lewat JS -->
+                </div>
+            </div>
+
+            <!-- Fitur Tinjau Semua Jawaban (Review) -->
+            <div class="max-w-xl mx-auto text-left mb-7">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
+                        <span>📝</span> Tinjau Jawaban & Pembahasan:
+                    </h3>
+                    <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                        <button id="filter-wrong-btn" onclick="renderReviewList('wrong')" class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-500 text-white cursor-pointer transition">
+                            Yang Salah (<span id="count-wrong-tab">0</span>)
+                        </button>
+                        <button id="filter-all-btn" onclick="renderReviewList('all')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition">
+                            Semua Soal (40)
+                        </button>
+                    </div>
+                </div>
+                <div id="review-list" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                    <!-- Daftar tinjauan soal diisi lewat JS -->
+                </div>
+            </div>
+
+            <!-- Tombol Main Lagi (Acak Ulang 40 Soal) -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="startQuiz()" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-display font-bold text-base sm:text-lg px-7 py-3.5 rounded-2xl cursor-pointer border-b-4 border-teal-800 flex items-center justify-center gap-2">
+                    <span>🎲</span>
+                    <span>Main Lagi (Acak Ulang 40 Soal)</span>
+                </button>
+                <button onclick="goHome()" class="btn-3d bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-display font-bold text-base sm:text-lg px-7 py-3.5 rounded-2xl cursor-pointer border-b-4 border-orange-700 flex items-center justify-center gap-2">
+                    <span>🏠</span>
+                    <span>Halaman Awal</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Modal Konfirmasi Kembali ke Menu (Pengganti confirm() bawaan browser) -->
+        <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center border-4 border-amber-200 shadow-2xl animate-pop">
+                <div class="text-4xl mb-2">🤔</div>
+                <h3 class="font-display font-bold text-xl text-slate-900 mb-2">Kembali ke Menu Awal?</h3>
+                <p class="text-slate-600 text-sm mb-5 font-semibold">Progres kuis kamu saat ini akan diulang dari awal.</p>
+                <div class="flex gap-3">
+                    <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 font-bold text-slate-800 cursor-pointer">
+                        Batal
+                    </button>
+                    <button onclick="goHome()" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 font-bold text-white cursor-pointer">
+                        Ya, Keluar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. BANK SOAL LENGKAP (40 SOAL SESUAI KISI-KISI & PEMBAHASAN RAMAH ANAK)
+        // =========================================================================
+        const QUESTION_BANK = [
+            {
+                id: 1,
+                topic: "Present Continuous / Verb-ing",
+                readingLabel: "",
+                reading: "",
+                question: "Look! Dita ... a book in the library.",
+                options: ["read", "reads", "is reading", "are reading"],
+                answer: 2, // C
+                explanation: "Ada kata 'Look!' (Lihat!) yang artinya sedang terjadi sekarang, dan 'Dita' hanya 1 orang, jadi pakai 'is + verb-ing' (is reading)."
+            },
+            {
+                id: 2,
+                topic: "Present Continuous / Verb-ing",
+                readingLabel: "",
+                reading: "",
+                question: "\"What are you doing?\" Arti kalimat tersebut adalah ...",
+                options: [
+                    "Apa yang sedang kamu lakukan?",
+                    "Kamu mau pergi ke mana?",
+                    "Kamu tinggal di mana?",
+                    "Berapa umurmu?"
+                ],
+                answer: 0, // A
+                explanation: "'What' artinya Apa, dan 'doing' artinya melakukan. Jadi artinya 'Apa yang sedang kamu lakukan?'."
+            },
+            {
+                id: 3,
+                topic: "Present Continuous / Verb-ing",
+                readingLabel: "",
+                reading: "",
+                question: "They ... football in the field now.",
+                options: ["is playing", "are playing", "am playing", "playing"],
+                answer: 1, // B
+                explanation: "Subjeknya 'They' (mereka / lebih dari satu orang) dan ada kata 'now' (sekarang), jadi pasangannya adalah 'are playing'."
+            },
+            {
+                id: 4,
+                topic: "Present Continuous / Verb-ing",
+                readingLabel: "",
+                reading: "",
+                question: "Which sentence is correct? (Kalimat mana yang benar?)",
+                options: [
+                    "She are cooking.",
+                    "I is swimming.",
+                    "We are singing.",
+                    "He am drawing."
+                ],
+                answer: 2, // C
+                explanation: "Pasangan 'We' (kami) adalah 'are'. Kalau She/He pakai 'is', dan I pakai 'am'."
+            },
+            {
+                id: 5,
+                topic: "Present Continuous / Verb-ing",
+                readingLabel: "Read the text! (Bacalah teks berikut!)",
+                reading: "It is Sunday morning. Father is washing the car. Mother is watering the flowers. My brother and I are flying kites in the yard.",
+                question: "Which statement is TRUE based on the text?",
+                options: [
+                    "Father is flying kites.",
+                    "Mother is washing the car.",
+                    "Father is watering the flowers.",
+                    "The writer and his brother are flying kites."
+                ],
+                answer: 3, // D
+                explanation: "Di bacaan tertulis 'My brother and I are flying kites' (Saudara laki-lakiku dan aku sedang bermain layang-layang)."
+            },
+            {
+                id: 6,
+                topic: "Angka 50–100",
+                readingLabel: "",
+                reading: "",
+                question: "The number 75 in English is ...",
+                options: ["fifty-seven", "seventy-five", "seventy-four", "fifty-five"],
+                answer: 1, // B
+                explanation: "70 dalam bahasa Inggris adalah 'seventy' dan 5 adalah 'five'. Jadi 75 adalah 'seventy-five'."
+            },
+            {
+                id: 7,
+                topic: "Angka 50–100",
+                readingLabel: "",
+                reading: "",
+                question: "\"Ninety-two\" in number is ...",
+                options: ["29", "82", "912", "92"],
+                answer: 3, // D
+                explanation: "'Ninety' artinya 90, dan 'two' artinya 2. Jadi 'ninety-two' adalah 92."
+            },
+            {
+                id: 8,
+                topic: "Angka 50–100",
+                readingLabel: "",
+                reading: "",
+                question: "Fifty + thirty = ...",
+                options: ["seventy", "ninety", "eighty", "eighteen"],
+                answer: 2, // C
+                explanation: "Fifty (50) + thirty (30) = 80. Bahasa Inggris dari 80 adalah 'eighty'."
+            },
+            {
+                id: 9,
+                topic: "Angka 50–100",
+                readingLabel: "",
+                reading: "",
+                question: "Fifty, sixty, seventy, ..., ninety.",
+                options: ["eighty", "eighteen", "seventy-five", "one hundred"],
+                answer: 0, // A
+                explanation: "Ini adalah urutan kelipatan 10: 50 (fifty), 60 (sixty), 70 (seventy), 80 (eighty), 90 (ninety)."
+            },
+            {
+                id: 10,
+                topic: "Angka 50–100",
+                readingLabel: "Soal Cerita Berhitung:",
+                reading: "Rina has sixty-five candies. Her mother gives her twenty candies.",
+                question: "How many candies does Rina have now?",
+                options: ["seventy-five", "forty-five", "ninety-five", "eighty-five"],
+                answer: 3, // D
+                explanation: "Rina punya 65 (sixty-five) permen, lalu diberi ibu 20 (twenty) lagi. 65 + 20 = 85 (eighty-five)."
+            },
+            {
+                id: 11,
+                topic: "Ruangan & Preposisi Tempat",
+                readingLabel: "",
+                reading: "",
+                question: "We cook food in the ...",
+                options: ["kitchen", "bedroom", "bathroom", "garage"],
+                answer: 0, // A
+                explanation: "'Cook food' artinya memasak makanan. Tempat untuk memasak adalah dapur (kitchen)."
+            },
+            {
+                id: 12,
+                topic: "Ruangan & Preposisi Tempat",
+                readingLabel: "",
+                reading: "",
+                question: "I sleep in the ...",
+                options: ["kitchen", "garage", "living room", "bedroom"],
+                answer: 3, // D
+                explanation: "'Sleep' artinya tidur. Tempat untuk tidur adalah kamar tidur (bedroom)."
+            },
+            {
+                id: 13,
+                topic: "Ruangan & Preposisi Tempat",
+                readingLabel: "",
+                reading: "",
+                question: "\"Di bawah\" in English is ...",
+                options: ["in", "on", "behind", "under"],
+                answer: 3, // D
+                explanation: "'Under' artinya di bawah. (In = di dalam, on = di atas, behind = di belakang)."
+            },
+            {
+                id: 14,
+                topic: "Ruangan & Preposisi Tempat",
+                readingLabel: "",
+                reading: "",
+                question: "Kucing itu berada di atas meja. In English: The cat is ... the table.",
+                options: ["under", "in", "on", "behind"],
+                answer: 2, // C
+                explanation: "Kucing berada menempel di atas permukaan meja, jadi menggunakan kata 'on'."
+            },
+            {
+                id: 15,
+                topic: "Ruangan & Preposisi Tempat",
+                readingLabel: "",
+                reading: "",
+                question: "\"The ball is between the chair and the table.\" Artinya ...",
+                options: [
+                    "Bola itu berada di atas kursi dan meja.",
+                    "Bola itu berada di antara kursi dan meja.",
+                    "Bola itu berada di bawah meja.",
+                    "Bola itu berada di belakang kursi."
+                ],
+                answer: 1, // B
+                explanation: "Kata 'between' artinya 'di antara' dua benda."
+            },
+            {
+                id: 16,
+                topic: "Ruangan & Preposisi Tempat",
+                readingLabel: "",
+                reading: "",
+                question: "My family watches TV together on the sofa in the ...",
+                options: ["living room", "kitchen", "bathroom", "garage"],
+                answer: 0, // A
+                explanation: "Menonton TV bersama keluarga di sofa dilakukan di ruang keluarga / ruang tamu (living room)."
+            },
+            {
+                id: 17,
+                topic: "Ruangan & Preposisi Tempat",
+                readingLabel: "Read the text! (Bacalah teks berikut!)",
+                reading: "My bedroom is small. There is a bed beside the window. A lamp is on the table. My bag is under the bed.",
+                question: "Which statement is TRUE based on the text?",
+                options: [
+                    "The bed is in front of the window.",
+                    "The bag is behind the door.",
+                    "The lamp is on the table.",
+                    "The bedroom is big."
+                ],
+                answer: 2, // C
+                explanation: "Sesuai bacaan tertulis 'A lamp is on the table' (Sebuah lampu berada di atas meja)."
+            },
+            {
+                id: 18,
+                topic: "Kegiatan Sehari-hari di Rumah",
+                readingLabel: "",
+                reading: "",
+                question: "Mother is ... the dishes in the kitchen.",
+                options: ["sleeping", "washing", "reading", "flying"],
+                answer: 1, // B
+                explanation: "'The dishes' artinya piring-piring kotor. Kegiatan yang cocok di dapur adalah mencuci piring (washing the dishes)."
+            },
+            {
+                id: 19,
+                topic: "Kegiatan Sehari-hari di Rumah",
+                readingLabel: "",
+                reading: "",
+                question: "\"Menyapu lantai\" in English is ...",
+                options: [
+                    "washing the dishes",
+                    "doing homework",
+                    "sweeping the floor",
+                    "cleaning the window"
+                ],
+                answer: 2, // C
+                explanation: "'Sweeping' artinya menyapu, dan 'the floor' artinya lantai."
+            },
+            {
+                id: 20,
+                topic: "Kegiatan Sehari-hari di Rumah",
+                readingLabel: "Read the dialogue! (Bacalah percakapan berikut!)",
+                reading: "Budi: \"What are you doing, Sinta?\"\nSinta: \"I am doing my ... . I have a math task from my teacher.\"",
+                question: "Kata yang tepat untuk melengkapi ucapan Sinta adalah ...",
+                options: ["dishes", "floor", "bed", "homework"],
+                answer: 3, // D
+                explanation: "Ada tugas matematika dari guru (math task), berarti Sinta sedang mengerjakan PR (homework)."
+            },
+            {
+                id: 21,
+                topic: "Benda & Kemampuan can / can't",
+                readingLabel: "",
+                reading: "",
+                question: "A fish can ...",
+                options: ["fly", "climb", "swim", "walk"],
+                answer: 2, // C
+                explanation: "'Fish' adalah ikan. Ikan hidup di air dan bisa berenang (swim)."
+            },
+            {
+                id: 22,
+                topic: "Benda & Kemampuan can / can't",
+                readingLabel: "",
+                reading: "",
+                question: "\"I can't ride a bicycle.\" Artinya ...",
+                options: [
+                    "Saya bisa mengendarai sepeda.",
+                    "Saya tidak bisa mengendarai sepeda.",
+                    "Saya suka mengendarai sepeda.",
+                    "Saya punya sepeda baru."
+                ],
+                answer: 1, // B
+                explanation: "'Can't' adalah singkatan dari 'cannot' yang artinya 'tidak bisa'."
+            },
+            {
+                id: 23,
+                topic: "Benda & Kemampuan can / can't",
+                readingLabel: "Read the dialogue! (Bacalah percakapan berikut!)",
+                reading: "Andi: \"Can you play the guitar?\"\nLia: \"Yes, ... . I play it every day.\"",
+                question: "Jawaban Lia yang tepat adalah ...",
+                options: ["I can", "I can't", "you can", "I am"],
+                answer: 0, // A
+                explanation: "Karena jawabannya 'Yes' (Ya) dan ditanya 'Can you...?', maka jawabannya adalah 'Yes, I can'."
+            },
+            {
+                id: 24,
+                topic: "Benda & Kemampuan can / can't",
+                readingLabel: "Read the text! (Bacalah teks berikut!)",
+                reading: "A bird can fly, but a cat can't fly. A cat can climb a tree.",
+                question: "Which statement is NOT TRUE? (Manakah yang TIDAK BENAR?)",
+                options: [
+                    "A cat can fly.",
+                    "A bird can fly.",
+                    "A cat can climb a tree.",
+                    "A cat can't fly."
+                ],
+                answer: 0, // A
+                explanation: "Pertanyaannya mencari pernyataan yang SALAH (NOT TRUE). Di teks jelas tertulis 'a cat can't fly' (kucing tidak bisa terbang)."
+            },
+            {
+                id: 25,
+                topic: "My Toys / Bermain",
+                readingLabel: "Read the riddle! (Tebak-tebakan!)",
+                reading: "It is made of paper and string. I play with it on a windy day. It can fly high in the sky.",
+                question: "What toy is it? (Mainan apakah itu?)",
+                options: ["a ball", "a doll", "a kite", "a robot"],
+                answer: 2, // C
+                explanation: "Terbuat dari kertas (paper) dan benang (string), dimainkan saat berangin dan terbang di langit adalah layang-layang (a kite)."
+            },
+            {
+                id: 26,
+                topic: "Present Continuous / Verb-ing",
+                readingLabel: "",
+                reading: "",
+                question: "Ssst! Don't be noisy. The baby ... now.",
+                options: ["sleep", "is sleeping", "sleeps", "are sleeping"],
+                answer: 1, // B
+                explanation: "Ada kata 'now' (sekarang) dan subjeknya 'The baby' (1 bayi), jadi memakai 'is sleeping'."
+            },
+            {
+                id: 27,
+                topic: "Present Continuous / Verb-ing",
+                readingLabel: "",
+                reading: "",
+                question: "Arrange the words! (Susunlah kata-kata berikut!)\nis – Rani – a – drawing – picture",
+                options: [
+                    "Rani drawing is a picture.",
+                    "Is Rani a drawing picture.",
+                    "Rani a picture is drawing.",
+                    "Rani is drawing a picture."
+                ],
+                answer: 3, // D
+                explanation: "Susunan kalimat yang benar adalah Subjek (Rani) + is + Verb-ing (drawing) + Objek (a picture)."
+            },
+            {
+                id: 28,
+                topic: "Angka 50–100",
+                readingLabel: "",
+                reading: "",
+                question: "\"Eighty-three\" in number is ...",
+                options: ["83", "38", "80", "73"],
+                answer: 0, // A
+                explanation: "'Eighty' artinya 80, dan 'three' artinya 3. Jadi 'eighty-three' adalah 83."
+            },
+            {
+                id: 29,
+                topic: "Angka 50–100",
+                readingLabel: "Soal Cerita Berhitung:",
+                reading: "My brother has ninety stickers. He gives twenty-five stickers to me.",
+                question: "How many stickers does my brother have now?",
+                options: ["sixty-five", "fifty-six", "seventy-five", "fifty-five"],
+                answer: 0, // A
+                explanation: "Awalnya punya 90 (ninety) stiker, lalu diberikan 25 (twenty-five). Sisa stikernya: 90 - 25 = 65 (sixty-five)."
+            },
+            {
+                id: 30,
+                topic: "Ruangan & Preposisi Tempat",
+                readingLabel: "",
+                reading: "",
+                question: "Sepatu itu berada di belakang pintu. In English: The shoes are ... the door.",
+                options: ["in front of", "under", "behind", "on"],
+                answer: 2, // C
+                explanation: "Bahasa Inggris dari 'di belakang' adalah 'behind'."
+            },
+            {
+                id: 31,
+                topic: "Ruangan & Preposisi Tempat",
+                readingLabel: "Read the text! (Bacalah teks berikut!)",
+                reading: "There is a doll on the left of the box. There is a ball on the right of the box.",
+                question: "So, the box is ... the doll and the ball.",
+                options: ["behind", "between", "under", "on"],
+                answer: 1, // B
+                explanation: "Boneka di sebelah kiri kotak, dan bola di sebelah kanan kotak. Artinya kotak berada di tengah-tengah (di antara / between) boneka dan bola."
+            },
+            {
+                id: 32,
+                topic: "Kegiatan Sehari-hari di Rumah",
+                readingLabel: "",
+                reading: "",
+                question: "My sister is sweeping the floor. She uses a ...",
+                options: ["broom", "spoon", "pencil", "ball"],
+                answer: 0, // A
+                explanation: "Untuk menyapu lantai (sweeping the floor), kita menggunakan sapu (broom)."
+            },
+            {
+                id: 33,
+                topic: "Kegiatan Sehari-hari di Rumah",
+                readingLabel: "Read the text! (Bacalah teks berikut!)",
+                reading: "Every Sunday, my family cleans the house. Father is cleaning the windows. Mother is cooking in the kitchen. My sister is sweeping the floor. I am cleaning the table in the living room.",
+                question: "Who is in the kitchen? (Siapa yang berada di dapur?)",
+                options: ["Father", "Mother", "My sister", "The writer"],
+                answer: 1, // B
+                explanation: "Di bacaan tertulis 'Mother is cooking in the kitchen' (Ibu sedang memasak di dapur)."
+            },
+            {
+                id: 34,
+                topic: "Benda & Kemampuan can / can't",
+                readingLabel: "Read the dialogue! (Bacalah percakapan berikut!)",
+                reading: "Tono: \"Can an elephant fly?\"\nIka: \"No, it ... .\"",
+                question: "Kata yang tepat untuk melengkapi ucapan Ika adalah ...",
+                options: ["can", "is", "can't", "isn't"],
+                answer: 2, // C
+                explanation: "Gajah tidak bisa terbang. Karena jawabannya 'No', maka pasangannya adalah 'can't'."
+            },
+            {
+                id: 35,
+                topic: "Ruangan & Preposisi Tempat",
+                readingLabel: "Read the text! (Bacalah teks berikut!)",
+                reading: "In the living room, there is a big sofa. A table is in front of the sofa. A cat is sleeping under the table.",
+                question: "Where is the cat? (Di manakah kucing itu?)",
+                options: [
+                    "on the sofa",
+                    "under the sofa",
+                    "in front of the table",
+                    "under the table"
+                ],
+                answer: 3, // D
+                explanation: "Di kalimat terakhir tertulis jelas 'A cat is sleeping under the table' (Seekor kucing sedang tidur di bawah meja)."
+            },
+            {
+                id: 36,
+                topic: "Present Continuous / Verb-ing",
+                readingLabel: "",
+                reading: "",
+                question: "\"We is playing hide and seek in the yard.\" The wrong word in the sentence is ...",
+                options: ["We", "is", "playing", "yard"],
+                answer: 1, // B
+                explanation: "Kata yang salah adalah 'is', karena subjeknya 'We' (kami / lebih dari satu orang) yang seharusnya menggunakan 'are'."
+            },
+            {
+                id: 37,
+                topic: "Angka 50–100",
+                readingLabel: "",
+                reading: "",
+                question: "Fifty-five, sixty, sixty-five, ..., seventy-five.",
+                options: ["sixty", "eighty", "eighty-five", "seventy"],
+                answer: 3, // D
+                explanation: "Pola bilangannya ditambah 5 terus: 55, 60, 65, lalu 70 (seventy), dan 75."
+            },
+            {
+                id: 38,
+                topic: "Ruangan & Preposisi Tempat",
+                readingLabel: "",
+                reading: "",
+                question: "\"Di samping\" in English is ...",
+                options: ["behind", "under", "between", "beside"],
+                answer: 3, // D
+                explanation: "Bahasa Inggris dari 'di samping' adalah 'beside'."
+            },
+            {
+                id: 39,
+                topic: "Kegiatan Sehari-hari di Rumah",
+                readingLabel: "Read the text! (Bacalah teks berikut!)",
+                reading: "It is seven o'clock in the evening. The family has finished dinner. Father is in the kitchen with dirty plates, soap, and water.",
+                question: "What is Father doing?",
+                options: [
+                    "cooking rice",
+                    "washing the dishes",
+                    "sweeping the floor",
+                    "doing homework"
+                ],
+                answer: 1, // B
+                explanation: "Ayah berada di dapur dengan piring kotor (dirty plates), sabun (soap), dan air (water). Itu artinya ayah sedang mencuci piring (washing the dishes)."
+            },
+            {
+                id: 40,
+                topic: "Benda & Kemampuan can / can't",
+                readingLabel: "Read the dialogue! (Bacalah percakapan berikut!)",
+                reading: "Tom: \"Can you swim, Lina?\"\nLina: \"No, I can't. But I can ride a bicycle.\"\nTom: \"I can't ride a bicycle, but I can swim.\"",
+                question: "Which statement is TRUE?",
+                options: [
+                    "Lina can ride a bicycle, but she can't swim.",
+                    "Tom and Lina can swim.",
+                    "Tom can ride a bicycle.",
+                    "Tom and Lina can't ride a bicycle."
+                ],
+                answer: 0, // A
+                explanation: "Lina bilang tidak bisa berenang ('No, I can't') tapi bisa naik sepeda ('But I can ride a bicycle'). Jadi pernyataan A benar."
+            }
+        ];
+
+        // =========================================================================
+        // 2. STATE APLIKASI
+        // =========================================================================
+        let state = {
+            studentName: "",
+            questions: [],
+            currentIndex: 0,
+            scoreCount: 0,
+            streak: 0,
+            answered: false,
+            userAnswers: [], // Menyimpan riwayat jawaban { displayNumber, question, selectedIndex, isCorrect }
+            soundEnabled: true
+        };
+
+        // =========================================================================
+        // 3. EFEK SUARA CERIA (WEB AUDIO API - TANPA URL EKSTERNAL)
+        // =========================================================================
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'correct') {
+                    // Nada ceria naik (C5 -> E5 -> G5)
+                    const notes = [523.25, 659.25, 783.99];
+                    notes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+                        gain.gain.setValueAtTime(0.22, now + idx * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.35);
+
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.08);
+                        osc.stop(now + idx * 0.08 + 0.36);
+                    });
+                } else if (type === 'wrong') {
+                    // Nada lembut turun (tidak menakutkan anak)
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(280, now);
+                    osc.frequency.linearRampToValueAtTime(210, now + 0.3);
+
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.36);
+                } else if (type === 'finish') {
+                    // Fanfare kemenangan sederhana
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+
+                        gain.gain.setValueAtTime(0.2, now + idx * 0.12);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.5);
+
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.12);
+                        osc.stop(now + idx * 0.12 + 0.52);
+                    });
+                }
+            } catch (e) {
+                // Abaikan jika browser memblokir audio
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+            if (state.soundEnabled) playSound('correct');
+        }
+
+        // =========================================================================
+        // 4. LOGIKA NAVIGASI & PERMAINAN KUIS (LANGSUNG 40 SOAL ACAK)
+        // =========================================================================
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function startQuiz() {
+            initAudio();
+            const nameInput = document.getElementById('student-name').value.trim();
+            state.studentName = nameInput || "Siswa Hebat";
+            state.currentIndex = 0;
+            state.scoreCount = 0;
+            state.streak = 0;
+            state.userAnswers = [];
+
+            // Acak seluruh 40 soal menggunakan Fisher-Yates shuffle
+            state.questions = shuffleArray(QUESTION_BANK);
+
+            // Tampilkan layar kuis
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            state.answered = false;
+            const q = state.questions[state.currentIndex];
+            const total = state.questions.length;
+
+            // Update header progres & skor
+            document.getElementById('question-counter').textContent = `Soal ${state.currentIndex + 1} dari ${total}`;
+            document.getElementById('topic-badge').textContent = `📚 ${q.topic}`;
+            
+            const currentScore = Math.round((state.scoreCount / total) * 100);
+            document.getElementById('live-score').textContent = currentScore;
+
+            // Update tampilan streak
+            const streakBadge = document.getElementById('streak-badge');
+            if (state.streak >= 2) {
+                streakBadge.classList.remove('hidden');
+                streakBadge.classList.add('flex');
+                document.getElementById('streak-count').textContent = `${state.streak}x Beruntun!`;
+            } else {
+                streakBadge.classList.add('hidden');
+                streakBadge.classList.remove('flex');
+            }
+
+            const progressPercent = ((state.currentIndex) / total) * 100;
+            document.getElementById('progress-bar').style.width = `${Math.max(2.5, progressPercent)}%`;
+
+            // Tampilkan kotak bacaan jika ada
+            const readingBox = document.getElementById('reading-box');
+            if (q.reading && q.reading.trim() !== "") {
+                readingBox.classList.remove('hidden');
+                document.getElementById('reading-label').textContent = q.readingLabel || "Bacalah teks berikut:";
+                document.getElementById('reading-text').innerHTML = q.reading.replace(/\n/g, '<br>');
+            } else {
+                readingBox.classList.add('hidden');
+            }
+
+            // Tampilkan pertanyaan
+            document.getElementById('question-text').innerHTML = q.question.replace(/\n/g, '<br>');
+
+            // Render 4 tombol pilihan ganda (A, B, C, D)
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.id = `opt-btn-${idx}`;
+                btn.onclick = () => selectAnswer(idx);
+                btn.className = "btn-3d w-full bg-white hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-400 rounded-2xl p-3.5 sm:p-4 text-left flex items-center gap-3.5 cursor-pointer group";
+                
+                btn.innerHTML = `
+                    <span id="opt-badge-${idx}" class="w-10 h-10 rounded-xl bg-sky-100 group-hover:bg-sky-500 group-hover:text-white text-sky-800 font-display font-bold text-lg flex items-center justify-center shrink-0 transition-colors">
+                        ${letters[idx]}
+                    </span>
+                    <span class="font-bold text-base sm:text-lg text-slate-800 flex-1">${optText}</span>
+                    <span id="opt-status-${idx}" class="text-xl font-bold"></span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Sembunyikan kotak pembahasan dan tombol next
+            document.getElementById('feedback-box').classList.add('hidden');
+            document.getElementById('next-container').classList.add('hidden');
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (state.answered) return; // Kunci pilihan setelah diklik
+            state.answered = true;
+
+            const q = state.questions[state.currentIndex];
+            const isCorrect = selectedIndex === q.answer;
+            const total = state.questions.length;
+
+            if (isCorrect) {
+                state.scoreCount++;
+                state.streak++;
+                playSound('correct');
+            } else {
+                state.streak = 0;
+                playSound('wrong');
+            }
+
+            // Simpan riwayat jawaban
+            state.userAnswers.push({
+                displayNumber: state.currentIndex + 1,
+                question: q,
+                selectedIndex: selectedIndex,
+                isCorrect: isCorrect
+            });
+
+            // Update skor sementara, streak & progress bar
+            const currentScore = Math.round((state.scoreCount / total) * 100);
+            document.getElementById('live-score').textContent = currentScore;
+            
+            const streakBadge = document.getElementById('streak-badge');
+            if (state.streak >= 2) {
+                streakBadge.classList.remove('hidden');
+                streakBadge.classList.add('flex');
+                document.getElementById('streak-count').textContent = `${state.streak}x Beruntun!`;
+            } else {
+                streakBadge.classList.add('hidden');
+                streakBadge.classList.remove('flex');
+            }
+
+            const progressPercent = ((state.currentIndex + 1) / total) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            // Ubah tampilan tombol opsi (Kunci semua tombol, hijau untuk benar, merah untuk salah)
+            for (let i = 0; i < q.options.length; i++) {
+                const btn = document.getElementById(`opt-btn-${i}`);
+                const badge = document.getElementById(`opt-badge-${i}`);
+                const status = document.getElementById(`opt-status-${i}`);
+
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-sky-50', 'hover:border-sky-400', 'cursor-pointer');
+                btn.classList.add('cursor-default');
+
+                if (i === q.answer) {
+                    // Tandai jawaban benar dengan HIJAU + Centang
+                    btn.classList.remove('bg-white', 'border-slate-200');
+                    btn.classList.add('bg-emerald-100', 'border-emerald-500', 'ring-2', 'ring-emerald-300');
+                    badge.classList.remove('bg-sky-100', 'text-sky-800');
+                    badge.classList.add('bg-emerald-600', 'text-white');
+                    status.textContent = '✅';
+                } else if (i === selectedIndex && !isCorrect) {
+                    // Tandai pilihan salah siswa dengan MERAH + Silang
+                    btn.classList.remove('bg-white', 'border-slate-200');
+                    btn.classList.add('bg-rose-100', 'border-rose-500', 'animate-shake');
+                    badge.classList.remove('bg-sky-100', 'text-sky-800');
+                    badge.classList.add('bg-rose-600', 'text-white');
+                    status.textContent = '❌';
+                } else {
+                    // Redupkan opsi lain
+                    btn.classList.add('opacity-55');
+                }
+            }
+
+            // Munculkan Kotak Pembahasan Singkat
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackExplanation = document.getElementById('feedback-explanation');
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+            if (isCorrect) {
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300');
+                feedbackIcon.textContent = '🎉';
+                feedbackTitle.textContent = `BENAR! Hebat, ${state.studentName}!`;
+                feedbackTitle.className = 'font-display font-bold text-lg sm:text-xl mb-1 text-emerald-800';
+            } else {
+                const correctLetter = ['A', 'B', 'C', 'D'][q.answer];
+                feedbackBox.classList.add('bg-rose-50', 'border-rose-300');
+                feedbackIcon.textContent = '💪';
+                feedbackTitle.textContent = `KURANG TEPAT! Jawaban yang benar adalah ${correctLetter}.`;
+                feedbackTitle.className = 'font-display font-bold text-lg sm:text-xl mb-1 text-rose-800';
+            }
+
+            feedbackExplanation.textContent = q.explanation;
+
+            // Tampilkan tombol Soal Berikutnya / Lihat Hasil
+            const nextContainer = document.getElementById('next-container');
+            const btnNextText = document.getElementById('btn-next-text');
+            nextContainer.classList.remove('hidden');
+
+            if (state.currentIndex + 1 < total) {
+                btnNextText.textContent = 'Soal Berikutnya';
+            } else {
+                btnNextText.textContent = 'Lihat Hasil Akhir 🏆';
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentIndex + 1 < state.questions.length) {
+                state.currentIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // =========================================================================
+        // 5. HALAMAN HASIL & EVALUASI
+        // =========================================================================
+        function showResults() {
+            playSound('finish');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const total = state.questions.length;
+            const correct = state.scoreCount;
+            const wrong = total - correct;
+            const finalScore = Math.round((correct / total) * 100);
+
+            document.getElementById('final-score').textContent = finalScore;
+            document.getElementById('total-correct').textContent = correct;
+            document.getElementById('total-wrong').textContent = wrong;
+
+            // Bintang & Pesan Motivasi
+            const starsEl = document.getElementById('result-stars');
+            const greetingEl = document.getElementById('result-greeting');
+            const motivationEl = document.getElementById('result-motivation');
+
+            if (finalScore >= 90) {
+                starsEl.textContent = "🏆⭐⭐⭐🏆";
+                greetingEl.textContent = `Luar Biasa! Bintang Kelas, ${state.studentName}!`;
+                motivationEl.textContent = "Wah, kamu sangat menguasai seluruh materi Bahasa Inggris Kelas 4! Pertahankan prestasimu ya!";
+            } else if (finalScore >= 75) {
+                starsEl.textContent = "⭐⭐⭐";
+                greetingEl.textContent = `Hebat Sekali, ${state.studentName}!`;
+                motivationEl.textContent = "Nilaimu sudah sangat baik! Sedikit latihan lagi pasti kamu bisa dapat nilai 100!";
+            } else if (finalScore >= 50) {
+                starsEl.textContent = "⭐⭐";
+                greetingEl.textContent = `Bagus, Terus Berlatih, ${state.studentName}!`;
+                motivationEl.textContent = "Kamu sudah berusaha dengan baik. Yuk tinjau lagi pembahasan soal yang salah agar makin paham!";
+            } else {
+                starsEl.textContent = "⭐";
+                greetingEl.textContent = `Semangat Belajar, ${state.studentName}!`;
+                motivationEl.textContent = "Belajar itu butuh proses. Ayo baca pembahasan di bawah dan coba main lagi, kamu pasti bisa!";
+            }
+
+            // Rincian Nilai Per Topik
+            const topicStats = {};
+            state.userAnswers.forEach(item => {
+                const t = item.question.topic;
+                if (!topicStats[t]) topicStats[t] = { correct: 0, total: 0 };
+                topicStats[t].total++;
+                if (item.isCorrect) topicStats[t].correct++;
+            });
+
+            const breakdownEl = document.getElementById('topic-breakdown');
+            breakdownEl.innerHTML = '';
+            Object.keys(topicStats).forEach(topicName => {
+                const stat = topicStats[topicName];
+                const pct = Math.round((stat.correct / stat.total) * 100);
+                const barColor = pct >= 75 ? 'bg-emerald-500' : (pct >= 50 ? 'bg-amber-400' : 'bg-rose-500');
+
+                breakdownEl.innerHTML += `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <div class="flex justify-between text-xs sm:text-sm font-bold mb-1">
+                            <span class="text-slate-800">${topicName}</span>
+                            <span class="text-indigo-700">${stat.correct}/${stat.total} Benar (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full ${barColor} rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Update jumlah tab salah dan render daftar tinjauan jawaban
+            document.getElementById('count-wrong-tab').textContent = wrong;
+            renderReviewList(wrong > 0 ? 'wrong' : 'all');
+        }
+
+        function renderReviewList(filterType) {
+            const reviewList = document.getElementById('review-list');
+            const btnWrong = document.getElementById('filter-wrong-btn');
+            const btnAll = document.getElementById('filter-all-btn');
+            const letters = ['A', 'B', 'C', 'D'];
+
+            // Styling tombol filter tab
+            if (filterType === 'wrong') {
+                btnWrong.className = "px-3 py-1 rounded-lg text-xs font-bold bg-rose-500 text-white cursor-pointer transition";
+                btnAll.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition";
+            } else {
+                btnAll.className = "px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer transition";
+                btnWrong.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition";
+            }
+
+            const itemsToShow = filterType === 'wrong'
+                ? state.userAnswers.filter(item => !item.isCorrect)
+                : state.userAnswers;
+
+            reviewList.innerHTML = '';
+
+            if (itemsToShow.length === 0) {
+                reviewList.innerHTML = `
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center text-emerald-800 font-bold text-sm">
+                        🎉 Keren! Tidak ada jawaban yang salah. Semua 40 soal dijawab dengan benar!
+                    </div>
+                `;
+                return;
+            }
+
+            itemsToShow.forEach(item => {
+                const q = item.question;
+                const userChoiceText = `${letters[item.selectedIndex]}. ${q.options[item.selectedIndex]}`;
+                const correctChoiceText = `${letters[q.answer]}. ${q.options[q.answer]}`;
+                const cardStyle = item.isCorrect
+                    ? 'bg-emerald-50/70 border-emerald-200'
+                    : 'bg-rose-50/80 border-rose-200';
+                const badgeStyle = item.isCorrect
+                    ? 'bg-emerald-200 text-emerald-900'
+                    : 'bg-rose-200 text-rose-900';
+
+                reviewList.innerHTML += `
+                    <div class="${cardStyle} border rounded-2xl p-3.5 text-xs sm:text-sm">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="${badgeStyle} font-bold px-2.5 py-0.5 rounded-md">
+                                Urutan #${item.displayNumber} • ${item.isCorrect ? '✅ Benar' : '❌ Salah'}
+                            </span>
+                            <span class="text-xs font-bold text-slate-500">${q.topic}</span>
+                        </div>
+                        <div class="font-bold text-slate-900 mb-1.5">
+                            ${q.question}
+                        </div>
+                        ${!item.isCorrect ? `<div class="text-rose-700 font-semibold mb-0.5">❌ Jawabanmu: ${userChoiceText}</div>` : ''}
+                        <div class="text-emerald-700 font-bold mb-1.5">✅ Jawaban Benar: ${correctChoiceText}</div>
+                        <div class="bg-white p-2.5 rounded-xl text-slate-700 border border-black/5">
+                            💡 <strong>Penjelasan:</strong> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // =========================================================================
+        // 6. KONTROL MODAL & NAVIGASI ULANG
+        // =========================================================================
+        function confirmHome() {
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function goHome() {
+            closeConfirmModal();
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
